@@ -9,13 +9,13 @@ from aiogram.types import CallbackQuery
 import game
 import ui
 from db import DB, NotEnoughCoins
-from ui import BACK, LINE, bar, btn, coins, grid, kb, notify, show
+from ui import BACK, LINE, bar, btn, coins, grid, kb, notify, paged, show
 
 router = Router()
 fighting: set[int] = set()
 
 
-def arena_screen(db: DB, uid: int):
+def arena_screen(db: DB, uid: int, page: int = 0):
     u, inv, waiting = db.user(uid), db.inventory(uid), db.in_arena(uid)
     left = game.FIGHTS_PER_DAY - db.daily(uid).get("fights", 0)
     text = (
@@ -30,7 +30,8 @@ def arena_screen(db: DB, uid: int):
     if not inv:
         return "battle", text + "Щоб битися, потрібен персонаж. Відкрий кейс!", kb(
             *rows, [btn("🎁 Відкрити кейс", "cases", "success")], BACK)
-    rows += grid([(i.name, btn(f"{i.emoji} {i.name} ⚔️{i.power}", f"fighter:{i.id}")) for i, _ in inv])
+    visible, nav = paged(inv, page, lambda n: f"arena:{n}")
+    rows += grid([(i.name, btn(f"{i.emoji} {i.name} ⚔️{i.power}", f"fighter:{i.id}")) for i, _ in visible]) + nav
     return "battle", text + "Обери бійця:", kb(*rows, BACK)
 
 
@@ -71,6 +72,12 @@ def result_text(won: bool, mine: game.Item, foe: game.Item, foe_name: str, money
         f"{mine.emoji} {mine.name}  🆚  {foe.emoji} {foe.name}\n"
         f"Суперник: <b>{foe_name}</b>\n\n{money}\n⭐ +{game.FIGHT_XP} XP"
     )
+
+
+@router.callback_query(F.data.startswith("arena:"))
+async def cb_arena(cq: CallbackQuery, db: DB):
+    await cq.answer()
+    await show(cq, *arena_screen(db, cq.from_user.id, int(cq.data.split(":")[1])))
 
 
 @router.callback_query(F.data.startswith("fighter:"))

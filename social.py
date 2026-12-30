@@ -7,7 +7,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton
 
 import game
 from db import DB
-from ui import BACK, LINE, bar, btn, coins, grid, kb, notify, show
+from ui import BACK, LINE, bar, btn, coins, grid, kb, notify, paged, show
 
 router = Router()
 
@@ -94,7 +94,7 @@ def my_trades_screen(db: DB, uid: int):
     rows = [[btn(f"{'❗️' if t['to_id'] else '⏳'} {game.ITEMS[t['from_item']].name}", f"tview:{t['id']}")]
             for t in trades]
     if len(trades) < game.MAX_TRADES:
-        rows.append([btn("➕ Нова пропозиція", "tpick", "success")])
+        rows.append([btn("➕ Нова пропозиція", "tpick:0", "success")])
     return "trade", text, kb(*rows, BACK)
 
 
@@ -106,7 +106,7 @@ def decision(t) -> tuple[str, list]:
                   btn("❌ Відмовити", f"tno:{t['id']}:{t['to_id']}", "danger")]
 
 
-def trade_screen(db: DB, uid: int, tid: str):
+def trade_screen(db: DB, uid: int, tid: str, page: int = 0):
     """Екран для того, хто відкрив посилання на обмін."""
     t = db.trade(tid)
     if not t:
@@ -123,7 +123,8 @@ def trade_screen(db: DB, uid: int, tid: str):
     if not inv:
         return t["from_item"], text + "У тебе ще немає персонажів. Відкрий кейс і повертайся!", kb(
             [btn("🎁 Відкрити кейс", "cases", "success")], BACK)
-    rows = grid([(i.name, btn(f"{i.icon} {i.name} ×{q}", f"toffer:{tid}:{i.id}")) for i, q in inv])
+    visible, nav = paged(inv, page, lambda n: f"tsee:{tid}:{n}")
+    rows = grid([(i.name, btn(f"{i.icon} {i.name} ×{q}", f"toffer:{tid}:{i.id}")) for i, q in visible]) + nav
     return t["from_item"], text + "Що віддаси навзаєм?", kb(*rows, BACK)
 
 
@@ -133,14 +134,23 @@ async def cb_trades(cq: CallbackQuery, db: DB):
     await show(cq, *my_trades_screen(db, cq.from_user.id))
 
 
-@router.callback_query(F.data == "tpick")
+@router.callback_query(F.data.startswith("tsee:"))
+async def cb_see(cq: CallbackQuery, db: DB):
+    _, tid, page = cq.data.split(":")
+    await cq.answer()
+    await show(cq, *trade_screen(db, cq.from_user.id, tid, int(page)))
+
+
+@router.callback_query(F.data.startswith("tpick"))
 async def cb_pick(cq: CallbackQuery, db: DB):
     inv = db.inventory(cq.from_user.id)
     if not inv:
         await cq.answer("У тебе ще немає персонажів", show_alert=True)
         return
     await cq.answer()
-    rows = grid([(i.name, btn(f"{i.icon} {i.name} ×{q}", f"tnew:{i.id}")) for i, q in inv])
+    page = int(cq.data.partition(":")[2] or 0)
+    visible, nav = paged(inv, page, lambda n: f"tpick:{n}")
+    rows = grid([(i.name, btn(f"{i.icon} {i.name} ×{q}", f"tnew:{i.id}")) for i, q in visible]) + nav
     await show(cq, "trade", "🔄 <b>Кого хочеш обміняти?</b>",
                kb(*rows, [btn("⬅️ Назад", "trades")]))
 

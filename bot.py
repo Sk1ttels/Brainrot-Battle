@@ -114,7 +114,10 @@ def case_screen(db: DB, uid: int, case: game.Case):
     chances = []
     for rarity, pct in case.chances.items():
         icon, name = game.RARITIES[rarity]
-        names = ", ".join(i.name for i in game.items_of(rarity))
+        items = game.items_of(rarity)
+        names = ", ".join(i.name for i in items[:3])
+        if len(items) > 3:
+            names += f" та ще {len(items) - 3}"
         chances.append(f"{icon} <b>{name} — {pct:g}%</b>\n<i>{names}</i>")
     text = (
         f"{case.emoji} <b>{case.name.upper()}</b>\n{LINE}\n"

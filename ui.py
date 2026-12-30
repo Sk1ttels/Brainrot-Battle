@@ -47,6 +47,15 @@ def grid(buttons: list[tuple[str, InlineKeyboardButton]]) -> list[list[InlineKey
     return rows
 
 
+def paged(items: list, page: int, link, size: int = 10) -> tuple[list, list[list[InlineKeyboardButton]]]:
+    """Ділить список на сторінки. link(n) дає callback сторінки n. -> (видимі елементи, ряд ◀️ ▶️)"""
+    pages = max(1, (len(items) + size - 1) // size)
+    page = max(0, min(page, pages - 1))
+    nav = [[btn("◀️", link((page - 1) % pages)), btn(f"{page + 1}/{pages}", "noop"),
+            btn("▶️", link((page + 1) % pages))]] if pages > 1 else []
+    return items[page * size:(page + 1) * size], nav
+
+
 def bar(value: int, total: int, size: int = 10) -> str:
     done = value * size // total
     return "▰" * done + "▱" * (size - done)

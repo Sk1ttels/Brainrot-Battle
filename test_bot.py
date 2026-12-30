@@ -336,7 +336,7 @@ def test_every_button(db, me):
                     done.add(key)
                     assert await me.press(b.callback_data), b.callback_data
         assert {d.split(":")[0] for d in done} >= {
-            "menu", "cases", "case", "open", "inv", "item", "sell", "selldup", "profile", "balance",
+            "menu", "cases", "case", "open", "inv", "item", "arena", "sell", "selldup", "profile", "balance",
             "top", "bonus", "noop", "battle", "fighter", "pve", "pvp", "leave", "daily", "gift",
             "quest", "friends", "trades", "tpick", "tnew", "tview", "tdel"}
 
@@ -376,6 +376,7 @@ def test_two_players(db, me):
         sent = await me.press("tnew:lirili")
         tid = re.search(r"trade_(\w+)", body(sent[-1]))[1]
         page = (await friend.say(f"/start trade_{tid}"))[-1]
+        assert (await friend.press(f"tsee:{tid}:0"))[-1]
         assert any(b.callback_data == f"toffer:{tid}:trippi" for b in buttons(page))
         offer = (await friend.press(f"toffer:{tid}:trippi"))[-1]
         assert offer.chat_id == 1
@@ -416,6 +417,18 @@ def test_admin(db, me):
         assert [m.chat_id for m in sent if type(m).__name__ == "CopyMessage"] == [1, 2]
 
     asyncio.run(run())
+
+
+def test_pages_cover_every_character():
+    items, seen, page = list(game.ITEMS), [], 0
+    while True:
+        visible, nav = ui.paged(items, page, str)
+        seen += visible
+        page = int(nav[0][2].callback_data)
+        if not page:
+            break
+    assert seen == items and len({i.name for i in game.ITEMS.values()}) == len(items)
+    assert ui.paged(items[:5], 7, str) == (items[:5], [])
 
 
 def test_long_names_get_own_row():

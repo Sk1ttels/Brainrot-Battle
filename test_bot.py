@@ -399,7 +399,7 @@ def test_admin(db, me):
     async def run():
         await other.say("/start")
         for text in ("/admin", "/give 2 1000", "/broadcast"):
-            assert "BRAINROT BATTLE" in body((await other.say(text))[0])  # просто меню
+            assert "BRAINROT ARENA" in body((await other.say(text))[0])  # просто меню
         await other.press("bc:1")
         assert db.user(2)["balance"] == 500
         assert not [m for m in Client.session.sent if type(m).__name__ == "CopyMessage"]

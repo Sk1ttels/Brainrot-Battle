@@ -1,4 +1,4 @@
-"""BRAINROT BATTLE — Telegram-бот. Запуск: python bot.py"""
+"""BRAINROT ARENA — Telegram-бот. Запуск: python bot.py"""
 import asyncio
 import logging
 import os
@@ -49,7 +49,7 @@ root.callback_query.middleware(Register())
 def menu_screen(db: DB, uid: int):
     u = db.user(uid)
     text = (
-        f"🧠 <b>BRAINROT BATTLE</b> 🧠\n{LINE}\n"
+        f"🧠 <b>BRAINROT ARENA</b> 🧠\n{LINE}\n"
         f"Привіт, <b>{escape(u['name'])}</b>!\n"
         "Відкривай кейси, збирай Brainrot-персонажів, бийся на арені й піднімайся в топ.\n\n"
         f"💰 Баланс: <b>{coins(u['balance'])}</b>\n"

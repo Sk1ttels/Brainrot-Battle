@@ -115,7 +115,7 @@ if __name__ == "__main__":
         character(it)
     purple, blue = ((150, 60, 240), (22, 8, 52)), ((30, 130, 240), (6, 18, 56))
     gold, red, green = ((250, 180, 40), (80, 30, 4)), ((240, 60, 60), (50, 4, 16)), ((40, 190, 110), (4, 44, 30))
-    banner("menu", "BRAINROT BATTLE", ["🦈", "🧠", "🐊"], *purple)
+    banner("menu", "BRAINROT ARENA", ["🦈", "🧠", "🐊"], *purple)
     banner("cases", "КЕЙСИ", ["📦", "🎁", "💎"], *purple)
     banner("case_basic", "БАЗОВИЙ КЕЙС", ["📦"], *blue)
     banner("case_premium", "ПРЕМІУМ КЕЙС", ["🎁"], *purple)

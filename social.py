@@ -64,7 +64,7 @@ async def cb_friends(cq: CallbackQuery, db: DB):
     uid = cq.from_user.id
     await cq.answer()
     link, share = await share_button(cq.bot, f"ref_{uid}",
-                                     "Заходь у BRAINROT BATTLE і отримай бонус!")
+                                     "Заходь у BRAINROT ARENA і отримай бонус!")
     invited, paid = db.friends(uid)
     text = (
         f"👥 <b>ДРУЗІ</b>\n{LINE}\n"
@@ -156,7 +156,7 @@ async def show_trade(cq: CallbackQuery, db: DB, tid: str):
         text = f"🔄 <b>{escape(db.user(t['to_id'])['name'])}</b> відповідає на обмін\n{LINE}\n{text}"
         rows.append(buttons)
     else:
-        link, share = await share_button(cq.bot, f"trade_{tid}", "Давай обміняємось у BRAINROT BATTLE!")
+        link, share = await share_button(cq.bot, f"trade_{tid}", "Давай обміняємось у BRAINROT ARENA!")
         text = (f"🔄 <b>ПРОПОЗИЦІЯ ОБМІНУ</b>\n{LINE}\nВіддаєш: {label(t['from_item'])}\n\n"
                 f"Надішли посилання другу:\n<code>{link}</code>")
         rows.append([share])

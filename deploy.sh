@@ -32,7 +32,7 @@ echo "3/4 Переношу бота…"
 stopped=
 for pid in $(pgrep -f '^\.venv/bin/python bot\.py' || true); do
   [ "$(readlink "/proc/$pid/cwd")" = "$PWD" ] || continue
-  kill -INT "$pid"; stopped=1
+  kill "$pid"; stopped=1
   for _ in $(seq 40); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
   if kill -0 "$pid" 2>/dev/null; then echo "Локальний бот не зупинився"; exit 1; fi
 done

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brainrot Battle: гра в Telegram</title>
+<meta name="description" content="Telegram-гра: відкривай кейси, збирай 20 персонажів, бийся на арені й міняйся з друзями.">
+<meta property="og:title" content="Brainrot Battle: гра в Telegram">
+<meta property="og:description" content="Відкривай кейси, збирай персонажів, бийся на арені.">
+<meta property="og:image" content="https://sk1ttels.github.io/bots/brainrot/img/menu.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#ffc72e;--sun2:#ffb800;--ink:#1a1408;--paper:#fff6dc;--red:#d81e3a;
+  --common:#5c687a;--rare:#1f6fe0;--epic:#9333d6;--legendary:#b86b00;--secret:#d81e3a}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--sun);color:var(--ink);font:400 18px/1.55 Onest,system-ui,sans-serif;overflow-x:hidden}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:"Dela Gothic One",Onest,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(28px,4.4vw,46px)}
+a{color:inherit}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.btn{display:inline-block;font:800 18px/1 Onest,sans-serif;padding:18px 26px;border:3px solid var(--ink);border-radius:14px;
+  background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;box-shadow:0 5px 0 #0005;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #0005}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0005}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.red{background:var(--red);color:#fff}
+
+.hero{padding:44px 0 56px;text-align:center;
+  background:repeating-conic-gradient(from 0deg at 50% 46%,var(--sun) 0 9deg,var(--sun2) 9deg 18deg)}
+h1{font-size:clamp(38px,9.2vw,112px);letter-spacing:-.02em}
+.hero p{max-width:34em;margin:16px auto 28px;font-weight:600}
+
+.machine{background:var(--ink);border-radius:26px;padding:22px;color:var(--paper)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}
+.tab{font:600 16px/1 Onest,sans-serif;color:var(--paper);background:#352b17;border:2px solid transparent;border-radius:11px;padding:13px 16px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.reel{position:relative;overflow:hidden;border-radius:14px;background:#0d0a04;padding:12px 0}
+.reel::after{content:"";position:absolute;inset:0 auto 0 50%;width:4px;margin-left:-2px;background:var(--sun)}
+.track{display:flex;gap:12px;will-change:transform}
+.track img{width:240px;aspect-ratio:16/9;border-radius:10px;flex:none;display:block}
+.result{min-height:84px;display:grid;place-content:center;padding-top:14px}
+.result b{font:400 clamp(20px,3vw,28px)/1.2 "Dela Gothic One",Onest,sans-serif}
+.odds{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:15px;margin-top:18px;color:#e9dcb8}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--c)}
+.play{margin-top:28px}
+
+section{padding:76px 0}
+.cards{background:var(--paper)}
+.group{margin-top:34px}
+.group h3{font:800 18px/1 Onest,sans-serif;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.grid img{width:100%;aspect-ratio:16/9;display:block;border-radius:12px;transition:transform .18s}
+.grid img:hover{transform:rotate(-2deg) scale(1.05)}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;align-items:center;margin-top:44px}
+.row:nth-of-type(even) img{order:2}
+.row img{width:100%;aspect-ratio:16/9;border-radius:18px;display:block}
+.row h3{font-size:clamp(22px,2.6vw,30px);margin-bottom:10px}
+.row p{max-width:32em}
+
+.owner{background:var(--ink);color:var(--paper)}
+.owner dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px 40px;margin-top:34px}
+.owner dt{font-weight:800;color:var(--sun);margin-bottom:4px}
+.owner dd{margin:0;color:#e9dcb8}
+.end{text-align:center}
+.end .btn{margin-top:26px}
+footer{padding:0 0 34px;text-align:center;font-size:15px}
+@media(max-width:720px){
+  .row{grid-template-columns:1fr;gap:16px}.row:nth-of-type(even) img{order:0}
+  section{padding:54px 0}.track img{width:180px}.machine{padding:14px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>Brainrot Battle</h1>
+  <p>Гра в Telegram. Відкривай кейси, збирай персонажів, бийся на арені й міняйся з друзями. Спробуй кейс просто тут:</p>
+  <div class="machine">
+    <div class="tabs" id="tabs"></div>
+    <div class="reel"><div class="track" id="track"></div></div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <button class="btn red" id="open">Відкрити кейс</button>
+    <div class="odds" id="odds"></div>
+  </div>
+  <a class="btn play" href="https://t.me/BRAINROT_BATTLEBotbot">Грати в Telegram</a>
+</div></header>
+
+<section class="cards"><div class="wrap">
+  <h2>20 персонажів, 5 рідкостей</h2>
+  <div id="groups"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Чим зайнятися між кейсами</h2>
+  <div class="row"><img src="img/battle.webp" alt="Арена" loading="lazy"><div><h3>Арена</h3>
+    <p>У кожного персонажа є сила та здоров'я. Бийся з ботом без ризику або з іншим гравцем на ставку: переможець забирає обидві.</p></div></div>
+  <div class="row"><img src="img/trade.webp" alt="Обмін" loading="lazy"><div><h3>Обмін</h3>
+    <p>Обери персонажа й надішли другу посилання. Він запропонує свого навзаєм, а останнє слово за тобою.</p></div></div>
+  <div class="row"><img src="img/daily.webp" alt="Щоденне" loading="lazy"><div><h3>Подарунки й завдання</h3>
+    <p>Подарунок росте сім днів поспіль, від 100 до 700 монет. Щодня є три завдання з нагородами.</p></div></div>
+  <div class="row"><img src="img/top.webp" alt="Топ гравців" loading="lazy"><div><h3>Топ і друзі</h3>
+    <p>Три рейтинги: за багатством, кейсами й перемогами. За запрошеного друга бонус отримують обидва.</p></div></div>
+</div></section>
+
+<section class="owner"><div class="wrap">
+  <h2>Для власника бота</h2>
+  <dl>
+    <div><dt>Адмінка в Telegram</dt><dd>Статистика гравців, видача монет і розсилка з підтвердженням.</dd></div>
+    <div><dt>Прогрес не губиться</dt><dd>Усе зберігається в базі, а предмет записується ще до анімації.</dd></div>
+    <div><dt>Легко змінювати</dt><dd>Персонажі, шанси, ціни й нагороди зібрані в одному файлі.</dd></div>
+    <div><dt>Технології</dt><dd>Python, aiogram 3, SQLite, автоматичні тести кнопок і механік.</dd></div>
+  </dl>
+</div></section>
+
+<section class="end"><div class="wrap">
+  <h2>На старті дають 500 монет</h2>
+  <a class="btn" href="https://t.me/BRAINROT_BATTLEBotbot">Грати в Telegram</a>
+</div></section>
+<footer class="wrap"><a href="../">Інші боти</a>. Монети в грі віртуальні, їх не можна купити чи вивести.</footer>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const {items, cases, rarities} = GAME;
+const pic = i => `img/${i.id}.webp`;
+const img = i => Object.assign(new Image(), {src: pic(i), alt: i.name});
+const any = a => a[Math.floor(Math.random() * a.length)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WIN = 32;
+let current = cases[0], busy = false;
+
+function roll(c) {
+  let r = Math.random() * 100;
+  const e = Object.entries(c.chances);
+  const rarity = (e.find(([, p]) => (r -= p) < 0) || e[0])[0];
+  return any(items.filter(i => i.rarity === rarity));
+}
+function offset(index, jitter = 0) {
+  const el = $('track').children[index];
+  return $('track').parentElement.clientWidth / 2 - el.offsetLeft - el.offsetWidth * (.5 + jitter);
+}
+function fill(winner) {
+  $('track').replaceChildren(...Array.from({length: 38}, (_, i) => img(i === WIN && winner ? winner : roll(current))));
+  $('track').style.transition = 'none';
+  $('track').style.transform = `translateX(${offset(3)}px)`;
+}
+function pick(c) {
+  if (busy) return;
+  current = c;
+  [...$('tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', cases[i] === c));
+  $('odds').innerHTML = Object.entries(c.chances).map(([r, p]) =>
+    `<span><i class="dot" style="--c:var(--${r})"></i>${rarities[r]} ${String(p).replace('.', ',')}%</span>`).join('');
+  $('result').textContent = 'Шанси такі самі, як у боті.';
+  fill();
+}
+cases.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.textContent = `${c.emoji} ${c.name}`; b.onclick = () => pick(c);
+  $('tabs').append(b);
+});
+$('open').onclick = async () => {
+  if (busy) return;
+  busy = $('open').disabled = true;
+  $('result').textContent = 'Крутимо…';
+  const won = roll(current), t = $('track'), ms = calm ? 0 : 4200;
+  fill(won);
+  t.getBoundingClientRect();
+  t.style.transition = `transform ${ms}ms cubic-bezier(.12,.75,.12,1)`;
+  t.style.transform = `translateX(${offset(WIN, calm ? 0 : Math.random() * .6 - .3)}px)`;
+  await new Promise(r => setTimeout(r, ms + 100));
+  $('result').innerHTML = `<b>${won.name}</b><span>${rarities[won.rarity]}, сила ${won.power}, ціна ${won.price} монет</span>`;
+  $('open').textContent = 'Відкрити ще';
+  busy = $('open').disabled = false;
+};
+addEventListener('resize', () => { if (!busy) fill(); });
+Object.entries(rarities).reverse().forEach(([r, name]) => {
+  const g = document.createElement('div'), grid = document.createElement('div');
+  g.className = 'group'; grid.className = 'grid';
+  g.innerHTML = `<h3><i class="dot" style="--c:var(--${r})"></i>${name}</h3>`;
+  grid.append(...items.filter(i => i.rarity === r).map(i => Object.assign(img(i), {loading: 'lazy'})));
+  g.append(grid); $('groups').append(g);
+});
+pick(cases[0]);
+</script>
+</body>
+</html>

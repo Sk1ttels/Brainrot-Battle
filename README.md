@@ -40,3 +40,7 @@ python3 -m venv .venv
 - `make_assets.py` — малює стандартні картинки (боту не потрібен).
 - `brainrot.db` — база гравців, створюється сама. Для резервної копії зупини бота і скопіюй її.
 - `test_bot.py` — тести: `pip install pytest`, потім `pytest`.
+
+## Сайт
+
+`site/index.html` — сторінка гри. `make_site.py` збирає її в `_site/` разом із картинками й шансами з `game.py`.
